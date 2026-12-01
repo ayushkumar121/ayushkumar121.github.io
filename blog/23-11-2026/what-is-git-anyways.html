@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>What is GIT anyways?</title>
+	<link rel="stylesheet" href="../../static/index.css" />
+	<script src="../../static/site.js" defer></script>
+</head>
+<body>
+	<site-header></site-header>
+	<main>
+		<article>
+			<h1>What is GIT anyways?</h1>
+			<h3>Deep dive into git by re-implementing it from scratch.</h3>
+
+			<p>I use GIT everyday, it is the de facto standard version control system / package manager / app store and so much more.</p>
+			<p>It enables collaboration to unprecedented level and yet still a lot of people don't understand how it works.</p>
+
+			<h2>Summary</h2>
+			<p>
+				It's a content addressable object store database, content addressable is the key word here
+				objects with same contents are stored once.
+				So if we have two branches with same files it is stored exactly once (even if they have different name).
+			</p>
+			<p>
+				Every single file and every version of the said file (every time you do git add) is stored
+				in the <code>.git/objects</code> is stored as objects, That's why repositories with a big history balloons to gigabytes.
+			</p>
+
+			<p>
+				Each object is identified (and it's file name on the disk) with the SHA1 hash of the content 
+				and same files produce the same hash value so git skips it from saving it.
+			</p>
+
+			<p>It splits objects into <code>objects/xx/</code> folders, named by the first 2 hex characters of the hash, to keep any one directory from getting huge. This optimization improve performance for large repositories with millions of objects</p>
+			<pre>
+$ find .git/objects -type f | head -n 10
+.git/objects/0c/1e8ea1b738b6a9247ba6ebfc71309d8c5e6cac
+.git/objects/3e/cc131b231a692fb2217de2b4271f14b8d61600
+.git/objects/3b/f362a68c8eba1e94c9539d9bdddc7ed95e5ec5
+.git/objects/3b/302b3b3d92b81765dabb781cb9ad210c33a66c
+.git/objects/9b/1fad960cebf1808cabd5f4cc2b36bc0d4a9661
+.git/objects/6a/a8bd9efbea8838a615ec0564e657f98f943e26
+.git/objects/69/026cf6caf74d07de31862b717d620bb09e79ca
+.git/objects/3d/2f593cf62f9f3fcc2868c33a9042c65292a362
+.git/objects/60/a4310ee8c20a36423aa836a3e0982bb499b220
+.git/objects/5a/bce8670ba5cf7c6a47da7199e635581635aae0
+			</pre>
+
+			<h2>Objects</h2>
+
+			<p>Objects are pieces of information which git stores and manages if you imagine 
+			git as a database they are like records.</p>
+			
+			<p>Git has 4 main types of objects stored in its object database. They are Blob, Tree, Commit and Tag</p>
+
+			<p> I'm using <code>git cat-file</code> command which 
+			   decompresses and pretty prints any object from it's hash. 
+			</p>
+
+			<h3>1. Blob</h3>
+			<p>Stores the contents of a file, it does not store file name and is identified by its SHA-1</p>
+
+			<pre>
+$ git hash-object sha1.c # Calculate the object hash
+c2fd1f4f1ee1a248d762b15067cc791ed7da178b
+$ git hash-object -w sha1.c # Write blob into object database
+c2fd1f4f1ee1a248d762b15067cc791ed7da178b
+			</pre>
+
+			<h3>2. Tree</h3>
+			<p>Stores a directory, it refers to other git objects and using it you can recreate any directory and its file.</p>
+			<p>It does not allow empty directories.</p>
+
+			<pre>
+$ git cat-file -p c5c6b1cc0663c6310ffa30d0dab34f917835616b
+100644 blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	foo.txt
+100644 blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	hello.txt
+			</pre>
+
+			<h3>3. Commit</h3>
+			<p>
+				Stores a reference to a "Tree" object which is the directory structure at that commit
+				as well as reference to a previous commit object ie. parent commit.
+			</p>
+
+			<p>Commit also store author information as well as a message, they are like named points in the version control history.</p>
+
+			<pre>
+$ git cat-file -p cc3def6bc31d99e43c528dadb6e11c180f155f1e
+tree 239ea40dda3945ef9604cede6fd22c385c59b3db
+author ayush <ayush@email.com> 1794927518 +0530
+committer ayush <ayush@email.com> 1794927518 +0530
+
+init
+			</pre>
+			<h3>4. Annotated Tag</h3>
+			<p>An annotated tag is a named reference to a specific commit, with a message. Think of it as giving a commit a meaningful name, typically used to mark important milestones such as software releases.</p>
+
+			<p>It also holds a reference to </p>
+			<pre>
+$ git cat-file -p e0f236245f9e055baf227436fe6a401226ced6f3
+object c8f02dbc420e9876708a520386d11cd5ad99aaad
+type commit
+tag v2.1.1
+tagger Ayush Kumar <ayushkumar121@outlook.com> 1796068387 +0530
+
+Release 2.1.1
+			</pre>
+		</article>
+	</main>
+	<site-footer></site-footer>
+</body>
+</html>
