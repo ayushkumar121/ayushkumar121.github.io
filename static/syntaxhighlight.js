@@ -1,5 +1,10 @@
 const codeElements = document.querySelectorAll('pre');
 
+// innerText turns &lt; back into <, so escape it again before using innerHTML
+function escapeHtml(text) {
+	return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
 function tokenIsString(token) {
 	return token != null && token.startsWith("\"") && token.endsWith("\"");
 }
@@ -11,10 +16,11 @@ function tokenIsNumber(token) {
 function applySyntaxHighlightingForShell(codeElem) {
 	console.log("Applying syntax highing for shell", codeElem);
 	
-	const text = codeElem.innerText;
+	const text = escapeHtml(codeElem.innerText);
 	const lines = text.trim().split('\n').map(line => line.trimLeft());
 
-	const shellCommands = ["ls", "ln", "cd", "mv", "mkdir", "rm", "kill", "find", "head", "git"];
+	const shellCommands = ["ls", "ln", "cd", "mv", "mkdir", "rm", "kill", "find", "head", "printf", 
+                            "xxd", "git", "sha1sum"];
 	
 	let newBody = "";
 	for (const line of lines) {
@@ -59,7 +65,7 @@ function applySyntaxHighlightingForShell(codeElem) {
 function applySyntaxHighlightingForC(codeElem) {
     console.log("Applying syntax highlighting for C", codeElem);
 
-    const text = codeElem.innerText;
+    const text = escapeHtml(codeElem.innerText);
 
     const keywords = new Set([
         "auto", "break", "case", "char", "const",
