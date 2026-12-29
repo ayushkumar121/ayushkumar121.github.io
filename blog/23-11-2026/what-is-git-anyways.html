@@ -207,7 +207,7 @@ hello
 </pre>
 
 			<h3>add</h3>
-			<p>Does two things, it saves the file as a blob and then records its path and hash in the index.</p>
+			<p>Does two things, it saves the file as a blob and then records its path and hash in the index. For a folder it does the same for every file inside it.</p>
 
 			<p>The timestamps and size we saw in <code>IndexEntry</code> are there for speed, <code>git status</code> can skip reading a file if they have not changed.</p>
 
@@ -349,13 +349,83 @@ b8820cd9178266fdacda4542cc9e04008e73150e
 
 			<p>Files on the disk which are not in the index are the untracked ones.</p>
 
+			<h3>rm</h3>
+			<p>The opposite of <code>add</code>, it removes the entry from the index and deletes the file from the disk. With <code>--cached</code> the file stays on the disk.</p>
+
+			<pre data-lang="shell">
+$ ./myvcs rm src/main.c
+rm 'src/main.c'
+$ ./myvcs status -s
+D  src/main.c
+</pre>
+
+			<p>The blob is not deleted, it stays in <code>objects</code> because older commits still use it. That is why you can get a deleted file back from the history.</p>
+
+			<h3>switch</h3>
+			<p>Creating a branch is easy, write the current commit to a new file and point <code>HEAD</code> to it. No files have to change.</p>
+
+			<pre data-lang="shell">
+$ ./myvcs switch -c feature
+Switched to a new branch 'feature'
+$ cat .myvcs/HEAD
+ref: refs/heads/feature
+</pre>
+
+			<p>Switching to an existing branch is more work, because the files on the disk have to change as well:</p>
+
+			<img src="./charts/git-switch.svg" alt="Compare the HEAD tree with the branch tree, run a safety check and stop on a conflict, otherwise update the files, then the index, and move HEAD last" />
+
+			<p>First I flatten both trees to a list of files. Both lists are sorted by path, so one loop is enough to find what is different:</p>
+
+			<pre data-lang="c">
+while (h &lt; head.length || t &lt; target.length) {
+	int order;
+	if (h == head.length) order = 1;
+	else if (t == target.length) order = -1;
+	else order = strcmp(head.data[h].path, target.data[t].path);
+
+	if (order &lt; 0) {
+		// Only in HEAD, delete the file
+		h++;
+	} else if (order &gt; 0) {
+		// Only in the branch, create the file
+		t++;
+	} else {
+		// In both, update the file if the hash or mode is different
+		h++;
+		t++;
+	}
+}
+</pre>
+
+			<p>Files which are the same in both branches are not touched, so switching is fast even in a big repository.</p>
+
+			<p>The important part is to not lose any work. Every file is checked before the first one is changed, if any of them has unsaved changes the whole thing stops:</p>
+
+			<pre data-lang="shell">
+$ echo "unsaved work" &gt; hello.txt
+$ ./myvcs switch feature
+error: these files have changes that would be lost:
+	hello.txt
+commit or move them before you switch
+</pre>
+
+			<p><code>HEAD</code> usually has the name of a branch, but it can also have the hash of a commit. This is all that "detached HEAD" means:</p>
+
+			<pre data-lang="shell">
+$ ./myvcs switch --detach b8820cd
+HEAD is now at b8820cd
+$ cat .myvcs/HEAD
+b8820cd9178266fdacda4542cc9e04008e73150e
+</pre>
+
 			<h2>Gitting Good</h2>
 
 			<p>
 				Implementing git made me appreciate the simplistic elegance of git, it did take away 
 				some of the magic but gave me much greater understanding.
 			</p>
-			<p>I still have <code>checkout</code>, <code>merge</code>, <code>push</code> and <code>pull</code> left to implement.</p>
+			<p>I still have <code>merge</code>, <code>push</code> and <code>pull</code> left to implement.</p>
 
 		</article>
 	</main>
