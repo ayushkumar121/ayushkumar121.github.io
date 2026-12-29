@@ -3,12 +3,21 @@
 :root {
   color-scheme: light dark;
 
-  --bg: #14110f;
-  --fg: #ddd6cc;
-  --dim: #8a8078;
-  --accent: #ffbf00;
-  --rule: #2e2a26;
-  --code-bg: #1d1a17;
+  /* palette from git-scm.com */
+  --bg: #2a2a2a;
+  --fg: #b3b1b1;
+  --dim: #979594;
+  --accent: #d7834f;
+  --link: #d7834f;
+  --rule: #494945;
+  --code-bg: #101010;
+  --code-fg: #ffffff;
+  --code-keyword: #ff5261;
+  --code-type: #cf92c9;
+  --code-identifier: #559bd1;
+  --code-string: #8cc98f;
+  --code-number: #8cc98f;
+  --code-comment: #a5acba;
 
   /* ~72 characters at the body's 15px; a fixed unit so the smaller
      type in the header and footer still lines up with the prose */
@@ -20,11 +29,14 @@
 
 @media (prefers-color-scheme: light) {
   :root {
-    --bg: #f6f3ee;
-    --fg: #241f1a;
-    --dim: #6d6459;
-    --accent: #9a5b00;
-    --rule: #ddd6ca;
+    --bg: #f0efe7;
+    --fg: #4e443c;
+    --dim: #797572;
+    --accent: #f14e32;
+    --link: #0388a6;
+    --rule: #d8d7cf;
+    --code-bg: #fcfcfa;
+    --code-fg: #4e443c;
   }
 }
 
@@ -44,7 +56,7 @@ body {
 }
 
 a {
-    color: var(--accent);
+    color: var(--link);
     text-decoration: underline;
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
@@ -137,6 +149,10 @@ h2 {
     margin: 44px 0 14px;
 }
 
+article:not(.post) h2 {
+    color: var(--accent);
+}
+
 article:not(.post) h2::before {
     content: "## ";
     color: var(--accent);
@@ -206,7 +222,7 @@ img, video {
 
 pre {
     background: var(--code-bg);
-    color: var(--accent);
+    color: var(--code-fg);
     padding: 18px 20px;
     margin: 28px 0;
     overflow-x: auto;
@@ -342,4 +358,34 @@ footer > div {
 
 .not-found {
     text-align: center;
+}
+
+/* --- Syntax Highlighting --- */
+
+.code-bold {
+    font-weight: bold;
+}
+
+.code-keyword {
+    color: var(--code-keyword);
+}
+
+.code-type {
+    color: var(--code-type);
+}
+
+.code-identifier {
+    color: var(--code-identifier);
+}
+
+.code-string {
+    color: var(--code-string);
+}
+
+.code-number {
+    color: var(--code-number);
+}
+
+.code-comment {
+    color: var(--code-comment);
 }

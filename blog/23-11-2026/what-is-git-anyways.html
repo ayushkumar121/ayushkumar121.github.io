@@ -6,6 +6,7 @@
 	<title>What is GIT anyways?</title>
 	<link rel="stylesheet" href="../../static/index.css" />
 	<script src="../../static/site.js" defer></script>
+	<script src="../../static/syntaxhighlight.js" defer></script>
 </head>
 <body>
 	<site-header></site-header>
@@ -19,22 +20,23 @@
 
 			<h2>Summary</h2>
 			<p>
-				It's a content addressable object store database, content addressable is the key word here
+				It's a content addressable object store database, content addressable is the key word here,
 				objects with same contents are stored once.
 				So if we have two branches with same files it is stored exactly once (even if they have different name).
 			</p>
 			<p>
 				Every single file and every version of the said file (every time you do git add) is stored
-				in the <code>.git/objects</code> is stored as objects, That's why repositories with a big history balloons to gigabytes.
+				in <code>.git/objects</code> as an object. That's why repositories with a big history balloon to gigabytes,
+				even though git compresses the objects and later packs similar ones together.
 			</p>
 
 			<p>
-				Each object is identified (and it's file name on the disk) with the SHA1 hash of the content 
-				and same files produce the same hash value so git skips it from saving it.
+				Each object is identified (and its file name on the disk) with the SHA-1 hash of a small header plus the content,
+				and same files produce the same hash value so git skips saving it again.
 			</p>
 
-			<p>It splits objects into <code>objects/xx/</code> folders, named by the first 2 hex characters of the hash, to keep any one directory from getting huge. This optimization improve performance for large repositories with millions of objects</p>
-			<pre>
+			<p>It splits objects into <code>objects/xx/</code> folders, named by the first 2 hex characters of the hash, to keep any one directory from getting huge. This optimization improves performance for large repositories with millions of objects.</p>
+			<pre data-lang="shell">
 $ find .git/objects -type f | head -n 10
 .git/objects/0c/1e8ea1b738b6a9247ba6ebfc71309d8c5e6cac
 .git/objects/3e/cc131b231a692fb2217de2b4271f14b8d61600
@@ -50,19 +52,19 @@ $ find .git/objects -type f | head -n 10
 
 			<h2>Objects</h2>
 
-			<p>Objects are pieces of information which git stores and manages if you imagine 
+			<p>Objects are pieces of information which git stores and manages, if you imagine 
 			git as a database they are like records.</p>
 			
 			<p>Git has 4 main types of objects stored in its object database. They are Blob, Tree, Commit and Tag</p>
 
-			<p> I'm using <code>git cat-file</code> command which 
-			   decompresses and pretty prints any object from it's hash. 
+			<p> I'm using the <code>git cat-file</code> command which 
+			   decompresses and pretty prints any object from its hash. 
 			</p>
 
 			<h3>1. Blob</h3>
 			<p>Stores the contents of a file, it does not store file name and is identified by its SHA-1</p>
 
-			<pre>
+			<pre data-lang="shell">
 $ git hash-object sha1.c # Calculate the object hash
 c2fd1f4f1ee1a248d762b15067cc791ed7da178b
 $ git hash-object -w sha1.c # Write blob into object database
@@ -70,10 +72,10 @@ c2fd1f4f1ee1a248d762b15067cc791ed7da178b
 			</pre>
 
 			<h3>2. Tree</h3>
-			<p>Stores a directory, it refers to other git objects and using it you can recreate any directory and its file.</p>
+			<p>Stores a directory, it refers to other git objects and using it you can recreate any directory and its files.</p>
 			<p>It does not allow empty directories.</p>
 
-			<pre>
+			<pre data-lang="shell">
 $ git cat-file -p c5c6b1cc0663c6310ffa30d0dab34f917835616b
 100644 blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	foo.txt
 100644 blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	hello.txt
@@ -85,29 +87,276 @@ $ git cat-file -p c5c6b1cc0663c6310ffa30d0dab34f917835616b
 				as well as reference to a previous commit object ie. parent commit.
 			</p>
 
-			<p>Commit also store author information as well as a message, they are like named points in the version control history.</p>
+			<p>Commits also store author information as well as a message, they are like named points in the version control history.</p>
 
-			<pre>
+			<pre data-lang="shell">
 $ git cat-file -p cc3def6bc31d99e43c528dadb6e11c180f155f1e
 tree 239ea40dda3945ef9604cede6fd22c385c59b3db
-author ayush <ayush@email.com> 1794927518 +0530
-committer ayush <ayush@email.com> 1794927518 +0530
+author ayush &lt;ayush@email.com&gt; 1794927518 +0530
+committer ayush &lt;ayush@email.com&gt; 1794927518 +0530
 
 init
 			</pre>
 			<h3>4. Annotated Tag</h3>
 			<p>An annotated tag is a named reference to a specific commit, with a message. Think of it as giving a commit a meaningful name, typically used to mark important milestones such as software releases.</p>
 
-			<p>It also holds a reference to </p>
-			<pre>
+			<pre data-lang="shell">
 $ git cat-file -p e0f236245f9e055baf227436fe6a401226ced6f3
 object c8f02dbc420e9876708a520386d11cd5ad99aaad
 type commit
 tag v2.1.1
-tagger Ayush Kumar <ayushkumar121@outlook.com> 1796068387 +0530
+tagger Ayush Kumar &lt;ayushkumar121@outlook.com&gt; 1796068387 +0530
 
 Release 2.1.1
 			</pre>
+
+			<h2>Git Index</h2>
+
+			<p>GIT index is a binary file which stores your proposed changes to the repository,
+				It's like a staging area for your commit.
+			 </p>
+
+			 <p>
+			 	GIT index is defined by the DIRC or dircache format (<a href="https://git-scm.com/docs/gitformat-index" target="_blank">Reference</a>), and is stored in .git/index file. 
+			 </p>
+
+			 <p>It is defined in C using following structure.</p>
+
+<pre data-lang="c">
+typedef struct {
+	uint32_t ctime_s;
+	uint32_t ctime_ns;
+	uint32_t mtime_s;
+	uint32_t mtime_ns;
+	uint32_t dev;
+	uint32_t ino;
+	uint32_t mode;
+	uint32_t uid;
+	uint32_t gid;
+	uint32_t file_size;
+	uint8_t hash[20];
+	uint16_t flags;
+	const char* path;
+} IndexEntry;
+
+typedef struct {
+	uint32_t version;
+	uint32_t count;
+	uint32_t capacity;
+	IndexEntry* entries;
+	uint8_t hash[20];
+} Index;
+</pre>
+
+			<h2>Git operations</h2>
+
+			<p>Each GIT command has 10-20 flags and modes, here I have only implemented the namesake functionality and most important flags, as my goal is not to reach feature parity with 
+			GIT.</p>
+
+			<p>These are implemented in C, in a project I call <code>myvcs</code>. It uses the same format as git, just in a <code>.myvcs</code> folder instead of <code>.git</code>.</p>
+
+			<p>The code snippets below have the error handling removed to keep them short.</p>
+
+			<p>This is where we are headed, everything in git is one file pointing to another:</p>
+
+			<img src="./charts/git-objects.svg" alt="HEAD points to refs/heads/main, which points to a commit. The commit points to its tree and its parent commit, and the tree points to a blob" />
+
+			<h3>hash-object</h3>
+			<p>Calculates the hash of a file, and with <code>-w</code> also saves it as a blob. You might expect this to be the plain SHA-1 of the file, but it is not:</p>
+
+			<pre data-lang="shell">
+$ sha1sum hello.txt
+f572d396fae9206628714fb2ce00f72e94f2258f  hello.txt
+$ git hash-object hello.txt
+ce013625030ba8dba906f756967f9e9ca394464a
+</pre>
+
+			<p>Git adds a small header before the content, <code>blob 6\0</code> in this case, which is the type and the size. If we add it ourselves the hash matches:</p>
+
+			<pre data-lang="shell">
+$ printf 'blob 6\0hello\n' | sha1sum
+ce013625030ba8dba906f756967f9e9ca394464a  -
+</pre>
+
+			<p>In C it looks like this:</p>
+
+			<pre data-lang="c">
+// "blob &lt;size&gt;" and a NUL byte, followed by the file content
+size_t header_size = snprintf(NULL, 0, "%s %zu", type, content_size) + 1;
+size_t object_size = header_size + content_size;
+uint8_t* object_data = malloc(object_size);
+
+snprintf((char*)object_data, header_size, "%s %zu", type, content_size);
+fread(object_data + header_size, 1, content_size, f);
+
+sha1(object_size, object_data, hash);
+</pre>
+
+			<p>The same header and content is then compressed with zlib and written to <code>objects/ce/013625...</code></p>
+
+			<h3>cat-file</h3>
+			<p>The reverse of <code>hash-object</code>. It finds the object from its hash, decompresses it and splits the header from the content.</p>
+
+			<pre data-lang="shell">
+$ ./myvcs cat-file -t ce01362 # Type
+blob
+$ ./myvcs cat-file -s ce01362 # Size
+6
+$ ./myvcs cat-file -p ce01362 # Content
+hello
+</pre>
+
+			<h3>add</h3>
+			<p>Does two things, it saves the file as a blob and then records its path and hash in the index.</p>
+
+			<p>The timestamps and size we saw in <code>IndexEntry</code> are there for speed, <code>git status</code> can skip reading a file if they have not changed.</p>
+
+			<p>If you look at the index file you can see the <code>DIRC</code> signature, then the version and the number of entries. Numbers are stored in big endian, so on most machines you have to convert them with <code>htonl</code> and <code>ntohl</code>.</p>
+
+			<pre data-lang="shell">
+$ xxd .myvcs/index | head -n 1
+00000000: 4449 5243 0000 0002 0000 0002 6b34 3511  DIRC........k45.
+</pre>
+
+			<h3>ls-files</h3>
+			<p>Prints what is in the index, <code>-s</code> also shows the mode and the hash.</p>
+
+			<pre data-lang="shell">
+$ ./myvcs add hello.txt src/main.c
+$ ./myvcs ls-files -s
+100644 ce013625030ba8dba906f756967f9e9ca394464a 0	hello.txt
+100644 237c8ce181774d991a9dbdd8cacf1a5fb9f199f1 0	src/main.c
+</pre>
+
+			<p>Notice that the index is a flat list, there are no folders in it.</p>
+
+			<h3>write-tree</h3>
+			<p>Turns that flat list into tree objects, one for each folder, and prints the hash of the root tree.</p>
+
+			<pre data-lang="shell">
+$ ./myvcs write-tree
+340d44ba2208d3a5d035479e07ef57f5af3c12aa
+$ ./myvcs cat-file -p 340d44ba
+100644 blob ce013625030ba8dba906f756967f9e9ca394464a	hello.txt
+040000 tree b8df29cff2af9306212eb452be265a367799bd78	src
+</pre>
+
+			<p>The index is sorted by path, so files of the same folder are always next to each other. That makes it a nice recursive function, if the path has a slash find all the entries of that folder and call the function again on them:</p>
+
+			<pre data-lang="c">
+while (current &lt; end) {
+	const char* path = index.entries[current].path + prefix_len;
+	const char* slash = strchr(path, '/');
+
+	if (slash == NULL) {
+		// File in this directory, add it to the tree
+		current++;
+	} else {
+		// Find where this folder ends
+		size_t dir_len = slash - path;
+		size_t j = current + 1;
+		while (j &lt; end) {
+			const char* next = index.entries[j].path + prefix_len;
+			if (strncmp(next, path, dir_len) != 0 || next[dir_len] != '/') break;
+			j++;
+		}
+
+		// Build the folder as its own tree
+		child = myvcs_tree_build(index, current, j, prefix_len + dir_len + 1);
+		current = j;
+	}
+}
+</pre>
+
+			<p>A tree contains the hashes of its children, so changing one file changes the hash of every folder above it. Folders that did not change keep the same hash and are not stored again.</p>
+
+			<h3>commit-tree</h3>
+			<p>Creates a commit object from a tree. A commit is just text, so this is mostly a few <code>fprintf</code> calls:</p>
+
+			<pre data-lang="c">
+fprintf(f, "tree %s\n", tree_hex);
+for (size_t i = 0; i &lt; parents.length; i++) {
+	fprintf(f, "parent %s\n", parents.data[i].hex);
+}
+fprintf(f, "author %s &lt;%s&gt; %lld %s\n", author_name, author_email, now, tz);
+fprintf(f, "committer %s &lt;%s&gt; %lld %s\n", committer_name, committer_email, now, tz);
+fprintf(f, "\n%s\n", message);
+</pre>
+
+			<p>The first commit has no parent and a merge commit has more than one.</p>
+
+			<pre data-lang="shell">
+$ ./myvcs commit-tree 340d44ba -m "init"
+b8820cd9178266fdacda4542cc9e04008e73150e
+$ ./myvcs log
+error: your current branch does not have any commits yet
+</pre>
+
+			<p>The commit is saved but <code>log</code> can't see it, because no branch points to it yet.</p>
+
+			<h3>update-ref</h3>
+			<p>Makes a branch point to a commit. A branch is only a file with a hash in it, nothing more:</p>
+
+			<pre data-lang="shell">
+$ ./myvcs update-ref refs/heads/main b8820cd
+$ cat .myvcs/refs/heads/main
+b8820cd9178266fdacda4542cc9e04008e73150e
+$ cat .myvcs/HEAD
+ref: refs/heads/main
+</pre>
+
+			<p><code>HEAD</code> is a file too, it stores the name of the branch you are on. This is why creating a branch in git is instant, nothing gets copied.</p>
+
+			<h3>commit</h3>
+			<p>With the previous three commands we have already made a commit by hand. <code>commit</code> runs them one after another:</p>
+
+			<img src="./charts/git-commit.svg" alt="write-tree turns the index into a tree, commit-tree turns the tree into a commit, update-ref points the branch to the commit" />
+
+			<h3>log</h3>
+			<p>Starts from <code>HEAD</code>, prints the commit, then goes to its parent and repeats until there is no parent left. The history is a linked list.</p>
+
+			<pre data-lang="c">
+while (true) {
+	Object object = myvcs_object_load(commit_hash);
+	CommitInfo commit;
+	myvcs_commit_parse(object, &amp;commit);
+
+	// Print hash, author, date and message
+
+	if (commit.parents.length == 0) break;
+	memcpy(commit_hash, commit.parents.data[0].hex, 41);
+}
+</pre>
+
+			<p>Mine only follows the first parent, git also shows the commits from the merged branches.</p>
+
+			<h3>rev-parse</h3>
+			<p>Converts a name to a full hash. The name can be a branch, a tag, <code>HEAD</code> or the first few characters of a hash. Almost every other command uses this internally.</p>
+
+			<pre data-lang="shell">
+$ ./myvcs rev-parse HEAD
+b8820cd9178266fdacda4542cc9e04008e73150e
+$ ./myvcs rev-parse b8820cd
+b8820cd9178266fdacda4542cc9e04008e73150e
+</pre>
+
+			<p>For a ref it reads the file, if it starts with <code>ref: </code> it follows it to the next file until it finds a hash.</p>
+
+			<h3>status</h3>
+			<p>Looks complicated from the outside, but it is just two comparisons:</p>
+
+			<img src="./charts/git-status.svg" alt="HEAD tree compared with the index gives changes to be committed, index compared with the working directory gives changes not staged for commit" />
+
+			<p>Files on the disk which are not in the index are the untracked ones.</p>
+
+			<h2>Gitting Good</h2>
+
+			<p>
+				Implementing git made me appreciate the simplistic elegance of git, it did take away 
+				some of the magic but gave me much greater understanding.
+			</p>
+			<p>I still have <code>checkout</code>, <code>merge</code>, <code>push</code> and <code>pull</code> left to implement.</p>
+
 		</article>
 	</main>
 	<site-footer></site-footer>
