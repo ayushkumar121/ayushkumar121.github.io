@@ -2,6 +2,7 @@
 
 const NAV_LINKS = [
 	["/", "home"],
+	["/work", "work"],
 	["/blog", "blog"],
 	["https://github.com/ayushkumar121", "github"],
 	["https://www.linkedin.com/in/ayush-kumar-b244b8131/", "linkedin"],

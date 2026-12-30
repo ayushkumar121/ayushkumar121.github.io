@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Ayush Kumar's Work</title>
+
+	<link rel="stylesheet" href="../static/index.css" />
+	<script src="../static/site.js" defer></script>
+</head>
+<body>
+	<site-header></site-header>
+	<main>
+		<article>
+			<h1>Work</h1>
+			<h3>Backend engineer with 4+ years building low-latency, fault-tolerant distributed systems for financial transactions.</h3>
+			<p>Focus areas: event-driven microservices, bank integrations, asynchronous processing pipelines, reconciliation, Kafka messaging, idempotent processing, and retry/DLQ strategies. Stack: Java, Spring Boot, Docker, Kubernetes.</p>
+			<p><a href="/static/Ayush_Kumar_Resume.pdf" download>download resume (PDF) &darr;</a></p>
+		</article>
+
+		<article>
+			<h2>Mobikwik - Software Engineer II</h2>
+			<p><em>Jun 2024 - present · Java, Spring Boot, Kafka, MySQL, MongoDB, Redis, Docker, Kubernetes, Jenkins, Grafana</em></p>
+			<ul>
+				<li>Received a 5-star performance rating and promotion in 2025-26.</li>
+				<li>Designed and built a distributed Merchant UPI Acquiring system on an event-driven architecture (Kafka), processing 1M+ real-time bank callbacks per day at p99 latency under 50ms.</li>
+				<li>Architected asynchronous pipelines that decouple ingestion from processing, so the system scales horizontally during peak traffic with 99.9% uptime.</li>
+				<li>Designed and led development of the merchant onboarding service (50K+ merchants per month), integrating Aadhaar and PAN verification via UIDAI APIs.</li>
+				<li>Built the Mobikwik Soundbox ordering system handling 50K+ orders per month, using Strategy and Factory patterns and SOLID principles for extensible order workflows.</li>
+				<li>Chose the persistence layer per use case: MySQL for transactional consistency, MongoDB for flexible order metadata, Redis for caching and deduplication.</li>
+				<li>Set up Jenkins CI/CD pipelines with quality gates (unit test coverage, SonarQube, static analysis) for containerized deployments on Kubernetes.</li>
+				<li>Mentored 2 junior engineers through code reviews, design discussions, and onboarding to the payments domain.</li>
+			</ul>
+		</article>
+
+		<article>
+			<h2>OneFinnet - Software Engineer</h2>
+			<p><em>Jun 2023 - Jun 2024 · Python, AI, Go, MongoDB, Sentry, Microservices</em></p>
+			<ul>
+				<li>Led design and development of an AI-driven platform connecting professionals and automating networking opportunities.</li>
+				<li>Designed and implemented secure authentication and payment systems for enterprise clients, meeting industry-standard compliance.</li>
+				<li>Led development of a role-based enterprise licensing system for fine-grained access control.</li>
+			</ul>
+		</article>
+
+		<article>
+			<h2>OneFinnet - Software Engineer Intern</h2>
+			<p><em>Jan 2022 - Jun 2023 · Go, MongoDB</em></p>
+			<ul>
+				<li>Developed an event booking and management system for IB and PE professionals.</li>
+			</ul>
+		</article>
+
+		<article>
+			<h2>Projects</h2>
+			<p><strong>High Performance C++ HTTP Server</strong> <em>· C/C++</em></p>
+			<ul>
+				<li>A high-performance HTTP server written in C/C++, outperforming a Spring Boot baseline.</li>
+				<li>Repository: <a href="https://github.com/ayushkumar121/http-service">github.com/ayushkumar121/http-service</a></li>
+			</ul>
+			<p><strong>gRPC Server from Scratch</strong> <em>· Java, HTTP/2, gRPC</em></p>
+			<ul>
+				<li>Implemented a gRPC server with a protobuf parser and a custom HTTP/2 server, with no external dependencies.</li>
+				<li>Repository: <a href="https://github.com/ayushkumar121/jrpc">github.com/ayushkumar121/jrpc</a></li>
+			</ul>
+		</article>
+
+		<article>
+			<h2>Education</h2>
+			<p>BTech in Information Technology, Harcourt Butler Technical University (2019-2023), CGPA 7.37.</p>
+		</article>
+	</main>
+	<site-footer></site-footer>
+</body>
+</html>
